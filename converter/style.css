@@ -1,0 +1,53 @@
+:root {
+    --night: #14224d;
+    --arena: #1e3a8a;
+    --panel: #2a4fb3;
+    --gold: #ffc83d;
+    --ink: #fff7e0;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: radial-gradient(circle at 50% 0%, var(--arena), var(--night) 70%);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+}
+main { width: min(440px, 100%); }
+h1 {
+    margin: 0 0 6px;
+    font-family: 'Lilita One', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    color: var(--gold);
+    text-shadow: 0 3px 0 #8a5a00;
+}
+p.hint { margin: 0 0 20px; font-weight: 600; opacity: .85; }
+.currency {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 3px solid var(--night);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--night);
+}
+.currency img { width: 48px; height: 48px; }
+.currency label { display: block; font-weight: 800; margin-bottom: 4px; }
+.currency input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 3px solid var(--night);
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--night);
+    font: 800 1.1rem 'Nunito', sans-serif;
+}
+.currency input:focus-visible { outline: 3px solid var(--gold); }
+#status { min-height: 1.4em; font-weight: 800; color: #ffb3b3; }
