@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (orderForm) {
       const regexFIO = /^[a-zA-Zа-яА-ЯёЁ\s\-]{2,100}$/;
       const regexPhone = /^\+?[0-9\s\-\(\)]{7,18}$/;
-      const regexEmail = /^[a-zA-R0-9._%+-]+@[a-zA-R0-9.-]+\.[a-zA-R]{2,}$/;
+      const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   
       const fioInput = document.getElementById('fio');
       const phoneInput = document.getElementById('phone');
@@ -45,8 +45,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const isEmailValid = validateInput(emailInput, regexEmail, document.getElementById('email-error'), 'Заполните правильно email!!');
   
         if (isFioValid && isPhoneValid && isEmailValid) {
-          alert('Заказ успешно оформлен! Спасибо за покупку.');
-          orderForm.reset();
+          // Сам заказ оформляет pages.js: показывает окно и очищает корзину
+          document.dispatchEvent(new CustomEvent('order:submit', {
+            detail: {
+              fio: fioInput.value.trim(),
+              phone: phoneInput.value.trim(),
+              email: emailInput.value.trim(),
+              form: orderForm
+            }
+          }));
           [fioInput, phoneInput, emailInput].forEach(el => el.classList.remove('valid', 'invalid'));
         }
       });
@@ -58,30 +65,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const view = document.querySelector('[data-js="book-view"]');
     if (!view) return; 
   
-    const GENRES = {
-      classic: 'Классика',
-      scifi: 'Фантастика',
-      fantasy: 'Фэнтези',
-      dystopia: 'Антиутопия',
-      detective: 'Детектив',
-      nonfiction: 'Нон-фикшн'
-    };
-  
+    // Названия жанров (GENRES) берём из store.js
     const id = Number(new URLSearchParams(location.search).get('id')) || 1;
-  
-    if (location.protocol === 'file:') {
-      view.innerHTML =
-        '<div class="panel"><h3>Откройте сайт через Live Server</h3>' +
-        '<p>Страница открыта как файл (file://), браузер блокирует загрузку JSON. ' +
-        'Запустите сайт через расширение Live Server в VS Code.</p></div>';
-      return;
-    }
   
     let books;
     try {
-      const res = await fetch('data/books.json');
-      if (!res.ok) throw new Error(`books.json не найден (код ${res.status}). Проверьте путь data/books.json`);
-      books = await res.json();
+      // Книги из data/books.json с учётом правок в админке (см. store.js)
+      books = await BooksStore.load();
     } catch (err) {
       console.error(err);
       view.innerHTML =
@@ -127,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
   
       document.querySelector('[data-js="book-rating-text"]').textContent = `${book.rating} из 5`;
       document.querySelector('[data-js="book-description"]').textContent = book.description;
-      document.querySelector('[data-js="book-price"]').textContent = `${book.price} сом`;
+      document.querySelector('[data-js="book-price"]').textContent = formatPrice(book.price);
   
       const info = document.querySelector('[data-js="book-info"]');
       info.dataset.bookId = book.id;
@@ -135,6 +125,11 @@ document.addEventListener('DOMContentLoaded', () => {
       info.dataset.rating = book.rating;
       info.dataset.price = book.price;
       info.dataset.author = book.author;
+      info.dataset.title = book.title;
+      info.dataset.cover = book.cover;
+
+      // Сообщаем pages.js, что книга на странице: он покажет оценку и состояние кнопок
+      document.dispatchEvent(new CustomEvent('book:rendered', { detail: { book } }));
     }
   
     function renderRelated(current, books) {
@@ -158,14 +153,15 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="row">
             <span class="stars" style="--r:${b.rating}" aria-label="Рейтинг ${b.rating} из 5"></span>
-            <b>${b.price} сом</b>
+            <b>${formatPrice(b.price)}</b>
           </div>
           <div class="acts">
             <button class="btn sm" data-js="add-to-cart">В корзину</button>
-            <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+            <button class="btn sm ghost" data-js="mark-read">На полку</button>
           </div>
         </article>
       `).join('');
+      syncBookButtons();
     }
   });
 
@@ -260,9 +256,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', function (e) {
     const addBtn = e.target.closest('[data-js="add-to-cart"]');
     if (addBtn) flyToCart(addBtn);
+  });
 
-    const readBtn = e.target.closest('[data-js="mark-read"]');
-    if (readBtn) starBurst(readBtn);
+  // Звёздочки — после того как книгу сохранили на полку в модальном окне
+  document.addEventListener('shelf:saved', function (e) {
+    starBurst(e.detail.button);
   });
 
   const hero = document.querySelector('.hero');

@@ -26,7 +26,6 @@
             <li><a href="reviews.html">Рецензии</a></li>
             <li><a href="collections.html">Подборки</a></li>
             <li><a href="recommendations.html">Рекомендации</a></li>
-            <li><a href="admin.html">Админка</a></li>
 
           </ul>
         </nav>
@@ -71,7 +70,9 @@
       
       <div class="head">
         <h1>Моя полка</h1>
+        <button class="btn" type="button" data-js="shelf-add">+ Добавить книгу</button>
       </div>
+      <p class="lead shelf-lead">Книги из каталога добавляются кнопкой «На полку». Здесь можно добавить и свою книгу, которой нет в магазине, изменить статус, оценку и заметку или удалить книгу.</p>
 
       <!-- Переключение статусов полки -->
       <div class="tabs">
@@ -81,63 +82,8 @@
       </div>
 
       <!-- Список книг на полке -->
-      <div class="list" data-js="read-list">
-        
-        <!-- 1. Дюна -->
-        <article class="panel item" data-book-id="2">
-          <a href="book.html">
-            <img class="cover g2" src="images/i-2.webp" alt="Обложка книги Дюна">
-          </a>
-          <div>
-            <h3><a href="book.html">Дюна</a></h3>
-            <p class="by">Фрэнк Герберт</p>
-          </div>
-          <div class="rate-input" data-js="rate">
-            <button type="button" class="on" data-value="1" aria-label="1">★</button>
-            <button type="button" class="on" data-value="2" aria-label="2">★</button>
-            <button type="button" class="on" data-value="3" aria-label="3">★</button>
-            <button type="button" class="on" data-value="4" aria-label="4">★</button>
-            <button type="button" data-value="5" aria-label="5">★</button>
-          </div>
-        </article>
-
-        <!-- 2. 1984 -->
-        <article class="panel item" data-book-id="3">
-          <a href="book.html">
-            <img class="cover g3" src="images/i-3.webp" alt="Обложка книги 1984">
-          </a>
-          <div>
-            <h3><a href="book.html">1984</a></h3>
-            <p class="by">Джордж Оруэлл</p>
-          </div>
-          <div class="rate-input" data-js="rate">
-            <button type="button" class="on" data-value="1" aria-label="1">★</button>
-            <button type="button" class="on" data-value="2" aria-label="2">★</button>
-            <button type="button" class="on" data-value="3" aria-label="3">★</button>
-            <button type="button" class="on" data-value="4" aria-label="4">★</button>
-            <button type="button" data-value="5" aria-label="5">★</button>
-          </div>
-        </article>
-
-        <!-- 3. Хоббит -->
-        <article class="panel item" data-book-id="5">
-          <a href="book.html">
-            <img class="cover g5" src="images/TheHobbitt_AUJ.webp" alt="Обложка книги Хоббит">
-          </a>
-          <div>
-            <h3><a href="book.html">Хоббит</a></h3>
-            <p class="by">Дж. Р. Р. Толкин</p>
-          </div>
-          <div class="rate-input" data-js="rate">
-            <button type="button" data-value="1" aria-label="1">★</button>
-            <button type="button" data-value="2" aria-label="2">★</button>
-            <button type="button" data-value="3" aria-label="3">★</button>
-            <button type="button" data-value="4" aria-label="4">★</button>
-            <button type="button" data-value="5" aria-label="5">★</button>
-          </div>
-        </article>
-
-      </div>
+      <!-- Список книг на полке: заполняется из localStorage (js/pages.js) -->
+      <div class="list" data-js="read-list"></div>
 
       <p class="mt-l">
         Хотите новые идеи? <a href="recommendations.html"><b>Посмотреть рекомендации</b></a>
@@ -158,6 +104,9 @@
     </div>
   </footer>
 
+  <script src="js/store.js" defer></script>
+  <script src="js/modal.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/pages.js" defer></script>
 </body>
 </html>

@@ -26,7 +26,6 @@
             <li><a href="reviews.html">Рецензии</a></li>
             <li><a href="collections.html">Подборки</a></li>
             <li><a href="recommendations.html">Рекомендации</a></li>
-            <li><a href="admin.html">Админка</a></li>
 
           </ul>
         </nav>
@@ -92,7 +91,7 @@
           </fieldset>
 
           <fieldset>
-            <legend>Цена до, сом</legend>
+            <legend>Цена до: <output data-js="price-out">800</output> сом</legend>
             <input type="range" name="price" min="300" max="800" value="800">
           </fieldset>
 
@@ -103,6 +102,7 @@
         <section>
           <div class="toolbar">
             <span data-js="results-count">Найдено: 8</span>
+            <span class="active-filter" data-js="active-filter" hidden></span>
             <select class="field" name="sort" data-js="sort" aria-label="Сортировка">
               <option value="popular">Сначала популярные</option>
               <option value="rating">По рейтингу</option>
@@ -127,7 +127,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -146,7 +146,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -165,7 +165,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -184,7 +184,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -203,7 +203,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -222,7 +222,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -241,7 +241,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
 
@@ -260,7 +260,7 @@
               </div>
               <div class="acts">
                 <button class="btn sm" data-js="add-to-cart">В корзину</button>
-                <button class="btn sm ghost" data-js="mark-read">Прочитано</button>
+                <button class="btn sm ghost" data-js="mark-read">На полку</button>
               </div>
             </article>
           </div>
@@ -287,6 +287,9 @@
     </div>
   </footer>
 
+  <script src="js/store.js" defer></script>
+  <script src="js/modal.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/pages.js" defer></script>
 </body>
 </html>

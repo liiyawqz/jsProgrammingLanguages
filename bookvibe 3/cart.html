@@ -26,7 +26,6 @@
             <li><a href="reviews.html">Рецензии</a></li>
             <li><a href="collections.html">Подборки</a></li>
             <li><a href="recommendations.html">Рекомендации</a></li>
-            <li><a href="admin.html">Админка</a></li>
 
           </ul>
         </nav>
@@ -73,31 +72,8 @@
 
       <div class="two">
         <!-- Список товаров -->
-        <table class="table" data-js="cart-list">
-          <thead>
-            <tr>
-              <th>Книга</th>
-              <th>Цена</th>
-              <th>Кол-во</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-book-id="1" data-price="590">
-              <td>Мастер и Маргарита</td>
-              <td>590 сом</td>
-              <td>
-                <input class="field" type="number" min="1" value="1" aria-label="Количество">
-              </td>
-            </tr>
-            <tr data-book-id="5" data-price="640">
-              <td>Хоббит</td>
-              <td>640 сом</td>
-              <td>
-                <input class="field" type="number" min="1" value="1" aria-label="Количество">
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- Список товаров: заполняется из localStorage (js/pages.js) -->
+        <div data-js="cart-list"></div>
 
         <form class="panel form" id="order-form" data-js="order-form" novalidate>
           <h3>Оформить заказ</h3>
@@ -122,10 +98,13 @@
 
           <div class="field-group">
             <label for="promo">Промокод</label>
-            <input class="field" type="text" id="promo" name="promo" placeholder="Промокод">
+            <input class="field" type="text" id="promo" name="promo" placeholder="Например, VIBE10">
+            <span class="error-msg" id="promo-msg" role="status"></span>
           </div>
 
-          <p class="total-row">Итого: <b data-js="cart-total">1 230 сом</b></p>
+          <p class="total-row" data-js="discount-row" hidden>Скидка: <b></b></p>
+
+          <p class="total-row">Итого: <b data-js="cart-total">0 сом</b></p>
           <button class="btn" type="submit">Подтвердить заказ</button>
         </form>
       </div>
@@ -145,6 +124,9 @@
     </div>
   </footer>
 
+  <script src="js/store.js" defer></script>
+  <script src="js/modal.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/pages.js" defer></script>
 </body>
 </html>
