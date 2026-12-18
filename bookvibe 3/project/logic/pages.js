@@ -1,10 +1,3 @@
-/* ==========================================================================
-   pages.js — логика страниц: кнопки «В корзину» / «На полку», каталог
-   с фильтрами, корзина, полка, рекомендации, рецензии, автор, поиск.
-   Каждый блок запускается только на своей странице.
-   ========================================================================== */
-
-/* ---------- Общая карточка книги ---------- */
 function renderCard(b) {
   return `
     <article class="card" data-book-id="${b.id}" data-genre="${esc(b.genre)}"
@@ -35,11 +28,18 @@ function emptyState(title, text, link = '') {
     </div>`;
 }
 
-function loadError(err) {
-  return emptyState('Не удалось загрузить книги', esc(err.message));
+function loadingState() {
+  return '<div class="panel empty loading" aria-busy="true"><span class="spinner"></span><p>Загрузка...</p></div>';
 }
 
-/* ---------- Состояние кнопок на карточках ---------- */
+function errorState(err) {
+  return `<div class="panel empty error-state" role="alert">
+      <h3>Не удалось загрузить данные</h3>
+      <p>${esc(err.message)}</p>
+      <button class="btn mt-m" type="button" onclick="location.reload()">Повторить</button>
+    </div>`;
+}
+
 function syncBookButtons() {
   document.querySelectorAll('[data-js="add-to-cart"]').forEach(btn => {
     const holder = btn.closest('[data-book-id]');
@@ -61,7 +61,6 @@ function syncBookButtons() {
 document.addEventListener('store:change', syncBookButtons);
 window.addEventListener('storage', syncBookButtons);
 
-/* Данные книги для корзины/полки: свежие из каталога, если он доступен */
 async function resolveBook(el) {
   const fromCard = bookFromElement(el);
   if (!fromCard) return null;
@@ -69,12 +68,11 @@ async function resolveBook(el) {
     const fresh = await BooksStore.getById(fromCard.id);
     if (fresh) return bookSnapshot(fresh);
   } catch (err) {
-    // JSON недоступен (например, file://) — хватит данных из карточки
+
   }
   return fromCard;
 }
 
-/* Клики по кнопкам «В корзину» и «На полку» на любой странице */
 document.addEventListener('click', async e => {
   const cartBtn = e.target.closest('[data-js="add-to-cart"]');
   if (cartBtn) {
@@ -95,14 +93,12 @@ document.addEventListener('click', async e => {
   }
 });
 
-/* Старые ссылки вида href="book.html" ведут на нужную книгу */
 function fixBookLinks() {
   document.querySelectorAll('[data-book-id] a[href="book.html"]').forEach(a => {
     a.href = 'book.html?id=' + a.closest('[data-book-id]').dataset.bookId;
   });
 }
 
-/* ---------- Поиск в шапке: подсказки и горячая клавиша «/» ---------- */
 function initSearch() {
   const input = document.querySelector('[data-js="search"]');
   const box = document.querySelector('[data-js="search-suggest"]');
@@ -131,7 +127,6 @@ function initSearch() {
     box.hidden = false;
   });
 
-  // Прячем подсказки, когда фокус ушёл из поиска
   input.closest('form').addEventListener('focusout', e => {
     if (!e.currentTarget.contains(e.relatedTarget)) box.hidden = true;
   });
@@ -149,7 +144,6 @@ function initSearch() {
   });
 }
 
-/* ---------- Каталог ---------- */
 const COLLECTIONS = {
   rain:     { title: 'Дождливый вторник',   ids: [5, 1, 7, 8] },
   dystopia: { title: 'Антиутопии без сна',  genres: ['dystopia', 'scifi'] },
@@ -175,7 +169,6 @@ async function initCatalog() {
   let query = (params.get('q') || '').trim();
   let collection = COLLECTIONS[params.get('collection')] ? params.get('collection') : '';
 
-  // Жанр из ссылки (?genre=classic) отмечаем в фильтре
   const genreParam = params.get('genre');
   if (genreParam) {
     const box = form.querySelector(`input[name="genre"][value="${CSS.escape(genreParam)}"]`);
@@ -184,15 +177,18 @@ async function initCatalog() {
   const searchInput = document.querySelector('[data-js="search"]');
   if (searchInput && query) searchInput.value = query;
 
+  grid.innerHTML = loadingState();
+  countEl.textContent = 'Загрузка...';
+
   let books;
   try {
     books = await BooksStore.load();
   } catch (err) {
-    grid.innerHTML = loadError(err);
+    grid.innerHTML = errorState(err);
+    countEl.textContent = '';
     return;
   }
 
-  // Ползунок цены подстраиваем под самую дорогую книгу
   const maxPrice = Math.ceil(Math.max(...books.map(b => b.price)) / 50) * 50;
   priceEl.max = maxPrice;
   priceEl.value = maxPrice;
@@ -253,7 +249,6 @@ async function initCatalog() {
   form.addEventListener('input', render);
   sortEl.addEventListener('change', render);
 
-  // «Сбросить» очищает и фильтры, и поиск/подборку из адреса
   form.addEventListener('reset', () => {
     query = '';
     collection = '';
@@ -270,8 +265,7 @@ async function initCatalog() {
   render();
 }
 
-/* ---------- Корзина ---------- */
-const PROMO_CODES = { VIBE10: 10 }; // промокод → скидка в процентах
+const PROMO_CODES = { VIBE10: 10 };
 
 function initCart() {
   const holder = document.querySelector('[data-js="cart-list"]');
@@ -283,7 +277,6 @@ function initCart() {
   const promoMsg = document.getElementById('promo-msg');
   let discount = 0;
 
-  // Подтягиваем свежие цены, если книги меняли в админке
   BooksStore.load().then(books => { Cart.syncWith(books); render(); }).catch(() => {});
 
   function render() {
@@ -303,7 +296,7 @@ function initCart() {
             ${items.map(item => `
               <tr data-book-id="${item.id}">
                 <td>
-                  <a class="cart-book" href="book.html?id=${item.id}">
+                  <a class="cart-book" href="${esc(item.link || 'book.html?id=' + item.id)}">
                     ${item.cover ? `<img class="thumb" src="${esc(item.cover)}" alt="">` : `<span class="thumb cover g${item.id}"></span>`}
                     <span><b>${esc(item.title)}</b><small class="by">${esc(item.author)}</small></span>
                   </a>
@@ -346,15 +339,23 @@ function initCart() {
     }
   });
 
+  const PROMO_FORMAT = /^[A-Z0-9]{4,12}$/;
+
   promoInput.addEventListener('change', () => {
     const code = promoInput.value.trim().toUpperCase();
+    if (code && !PROMO_FORMAT.test(code)) {
+      discount = 0;
+      promoMsg.textContent = 'Промокод — только латинские буквы и цифры (4–12 символов)';
+      promoMsg.classList.remove('ok');
+      renderTotal();
+      return;
+    }
     discount = PROMO_CODES[code] || 0;
     promoMsg.textContent = !code ? '' : discount ? `Скидка ${discount}% применена` : 'Такого промокода нет';
     promoMsg.classList.toggle('ok', discount > 0);
     renderTotal();
   });
 
-  // Форма прошла проверку в main.js — оформляем заказ
   document.addEventListener('order:submit', async e => {
     const items = Cart.items();
     if (!items.length) {
@@ -365,6 +366,16 @@ function initCart() {
     const total = sum - Math.round(sum * discount / 100);
     const number = String(Date.now()).slice(-6);
     const { fio, phone } = e.detail;
+
+    const submitBtn = e.detail.form.querySelector('[type="submit"]');
+    const label = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.classList.add('is-loading');
+    submitBtn.textContent = 'Оформляем…';
+    await new Promise(r => setTimeout(r, 900));
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('is-loading');
+    submitBtn.textContent = label;
 
     e.detail.form.reset();
     Cart.clear();
@@ -388,11 +399,6 @@ function initCart() {
   render();
 }
 
-/* ---------- Моя полка: CRUD ----------
-   Create — кнопка «Добавить книгу» (своя книга) или «На полку» в каталоге
-   Read   — список по вкладкам «Прочитано» / «Хочу прочитать» / «Читаю»
-   Update — «Изменить» (статус, оценка, заметка; у своей книги ещё название, автор, жанр)
-   Delete — «Удалить» с подтверждением */
 function initShelf() {
   const list = document.querySelector('[data-js="read-list"]');
   if (!list) return;
@@ -409,7 +415,7 @@ function initShelf() {
 
   function coverOf(item) {
     if (item.cover) return `<img class="cover g${item.id}" src="${esc(item.cover)}" alt="Обложка книги ${esc(item.title)}">`;
-    // У своей книги нет картинки — рисуем обложку-градиент с первой буквой
+
     return `<div class="cover own g${Math.abs(item.id) % 8 + 1}" aria-hidden="true">${esc(item.title.charAt(0).toUpperCase())}</div>`;
   }
 
@@ -462,11 +468,10 @@ function initShelf() {
     render();
   }));
 
-  // Create: своя книга сразу попадает на открытую вкладку
   addBtn.addEventListener('click', async () => {
     const result = await Modal.shelfForm({ status: active });
     if (result === 'saved') {
-      // Если в окне выбрали другой статус — переходим на его вкладку
+
       const newest = Shelf.items().sort((a, b) => b.updatedAt - a.updatedAt)[0];
       if (newest && newest.status !== active) {
         active = newest.status;
@@ -482,7 +487,6 @@ function initShelf() {
     const item = Shelf.get(article.dataset.shelfId);
     if (!item) return;
 
-    // Update: оценка прямо в списке
     const star = e.target.closest('[data-js="rate"] button[data-value]');
     if (star) {
       const value = Number(star.dataset.value);
@@ -490,13 +494,11 @@ function initShelf() {
       return;
     }
 
-    // Update: окно редактирования
     if (e.target.closest('[data-js="shelf-edit"]')) {
       await Modal.shelfForm({ item });
       return;
     }
 
-    // Delete
     if (e.target.closest('[data-js="shelf-delete"]')) {
       await Modal.removeFromShelf(item);
     }
@@ -506,7 +508,6 @@ function initShelf() {
   render();
 }
 
-/* ---------- Страница книги: «Ваша оценка» ---------- */
 function initBookRating() {
   const view = document.querySelector('[data-js="book-view"]');
   if (!view) return;
@@ -531,7 +532,7 @@ function initBookRating() {
       if (item && item.status === 'read') {
         Shelf.rate(book.id, item.myRating === value ? 0 : value);
       } else {
-        // Оценку ставят прочитанной книге — переносим её в «Прочитано»
+
         Shelf.set(bookSnapshot(book), 'read', value);
         toast(`«${book.title}» на полке «Прочитано»`);
       }
@@ -539,21 +540,22 @@ function initBookRating() {
   });
 }
 
-/* ---------- Рекомендации ---------- */
 async function initRecommendations() {
   const chips = document.querySelector('[data-js="read-chosen"]');
   const grid = document.querySelector('[data-js="recs-list"]');
   if (!chips || !grid) return;
 
+  grid.innerHTML = loadingState();
+
   let books;
   try {
     books = await BooksStore.load();
   } catch (err) {
-    grid.innerHTML = loadError(err);
+    grid.innerHTML = errorState(err);
     return;
   }
 
-  const excluded = new Set(); // книги, которые пользователь выключил в подсказке
+  const excluded = new Set();
 
   function render() {
     const read = Shelf.byStatus('read');
@@ -564,7 +566,6 @@ async function initRecommendations() {
     const chosen = read.filter(b => !excluded.has(b.id));
     const onShelf = new Set(Shelf.items().map(b => b.id));
 
-    // Очки книги: совпадение жанра и автора с прочитанным (с учётом вашей оценки)
     const scored = books
       .filter(b => !onShelf.has(b.id))
       .map(b => {
@@ -597,22 +598,20 @@ async function initRecommendations() {
   render();
 }
 
-/* ---------- Рецензии ---------- */
 async function initReviews() {
   const form = document.querySelector('[data-js="review-form"]');
   const list = document.querySelector('[data-js="review-list"]');
   if (!form || !list) return;
 
   const msg = form.querySelector('[data-js="review-msg"]');
-  const staticHtml = list.innerHTML; // рецензии из HTML
+  const staticHtml = list.innerHTML;
   let filter = 'all';
 
-  // Список книг в форме — из каталога
   try {
     const books = await BooksStore.load();
     form.elements.book.innerHTML = books
       .map(b => `<option value="${b.id}">${esc(b.title)}</option>`).join('');
-  } catch (err) { /* оставляем книги из HTML */ }
+  } catch (err) {  }
 
   function render() {
     const mine = Reviews.items().map(r => `
@@ -664,14 +663,13 @@ async function initReviews() {
   render();
 }
 
-/* ---------- Страница автора (?name=...) ---------- */
 const AUTHORS = {
-  'Михаил Булгаков': { photo: 'images/bulgakov.webp', bio: 'Русский писатель и драматург. Соединял сатиру, мистику и бытовые детали так, что его книги читаются как приключение.' },
-  'Фрэнк Герберт': { photo: 'images/gerbert.jpg', bio: 'Американский писатель-фантаст. Его «Дюна» — одна из самых известных научно-фантастических саг: про экологию, власть и религию.' },
-  'Джордж Оруэлл': { photo: 'images/george.png', bio: 'Британский писатель и журналист. Романы «1984» и «Скотный двор» сделали его главным голосом антиутопии XX века.' },
-  'Фёдор Достоевский': { photo: 'images/fedor.jpg', bio: 'Русский писатель, мастер психологического романа. Его герои спорят о вере, свободе и совести.' },
-  'Дж. Р. Р. Толкин': { photo: 'images/tolkin.jpeg', bio: 'Английский писатель и филолог, создатель Средиземья. «Хоббит» и «Властелин колец» заложили основы современного фэнтези.' },
-  'Агата Кристи': { photo: 'images/agata.jpg', bio: 'Английская писательница, «королева детектива». Придумала Эркюля Пуаро и мисс Марпл.' }
+  'Михаил Булгаков': { photo: '../media/images/bulgakov.webp', bio: 'Русский писатель и драматург. Соединял сатиру, мистику и бытовые детали так, что его книги читаются как приключение.' },
+  'Фрэнк Герберт': { photo: '../media/images/gerbert.jpg', bio: 'Американский писатель-фантаст. Его «Дюна» — одна из самых известных научно-фантастических саг: про экологию, власть и религию.' },
+  'Джордж Оруэлл': { photo: '../media/images/george.png', bio: 'Британский писатель и журналист. Романы «1984» и «Скотный двор» сделали его главным голосом антиутопии XX века.' },
+  'Фёдор Достоевский': { photo: '../media/images/fedor.jpg', bio: 'Русский писатель, мастер психологического романа. Его герои спорят о вере, свободе и совести.' },
+  'Дж. Р. Р. Толкин': { photo: '../media/images/tolkin.jpeg', bio: 'Английский писатель и филолог, создатель Средиземья. «Хоббит» и «Властелин колец» заложили основы современного фэнтези.' },
+  'Агата Кристи': { photo: '../media/images/agata.jpg', bio: 'Английская писательница, «королева детектива». Придумала Эркюля Пуаро и мисс Марпл.' }
 };
 
 async function initAuthor() {
@@ -684,7 +682,7 @@ async function initAuthor() {
   const info = AUTHORS[name];
 
   let books;
-  try { books = await BooksStore.load(); } catch (err) { return; } // остаётся статичный Булгаков
+  try { books = await BooksStore.load(); } catch (err) { return; }
 
   const own = books.filter(b => b.author === name);
   const genres = [...new Set(own.map(b => b.genre))];
@@ -712,7 +710,6 @@ async function initAuthor() {
   syncBookButtons();
 }
 
-/* ---------- Запуск ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   fixBookLinks();
   syncBookButtons();

@@ -1,15 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
     const orderForm = document.getElementById('order-form');
-  
+
     if (orderForm) {
-      const regexFIO = /^[a-zA-Zа-яА-ЯёЁ\s\-]{2,100}$/;
-      const regexPhone = /^\+?[0-9\s\-\(\)]{7,18}$/;
+
+      const regexFIO = /^[А-ЯЁA-Z][а-яёa-z]+(?:-[А-ЯЁA-Z][а-яёa-z]+)?(?:\s+[А-ЯЁA-Z][а-яёa-z]+(?:-[А-ЯЁA-Z][а-яёa-z]+)?){1,2}$/;
+
+      const regexPhone = /^(?:\+996|0)\s?\d{3}[\s-]?\d{3}[\s-]?\d{3}$/;
       const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  
+
       const fioInput = document.getElementById('fio');
       const phoneInput = document.getElementById('phone');
       const emailInput = document.getElementById('email');
-  
+
       function validateInput(input, regex, errorEl, errorMessage) {
         const value = input.value.trim();
         if (!regex.test(value)) {
@@ -24,28 +26,28 @@ document.addEventListener('DOMContentLoaded', () => {
           return true;
         }
       }
-  
+
       fioInput?.addEventListener('input', () => {
         validateInput(fioInput, regexFIO, document.getElementById('fio-error'), 'Введите корректное ФИО');
       });
-  
+
       phoneInput?.addEventListener('input', () => {
         validateInput(phoneInput, regexPhone, document.getElementById('phone-error'), 'Введите корректный номер телефона');
       });
-  
+
       emailInput?.addEventListener('input', () => {
         validateInput(emailInput, regexEmail, document.getElementById('email-error'), 'Введите корректный email');
       });
-  
+
       orderForm.addEventListener('submit', (e) => {
         e.preventDefault();
-  
+
         const isFioValid = validateInput(fioInput, regexFIO, document.getElementById('fio-error'), 'Заполните правильно ФИО!!!');
         const isPhoneValid = validateInput(phoneInput, regexPhone, document.getElementById('phone-error'), 'Заполните правильно телефон!!!');
         const isEmailValid = validateInput(emailInput, regexEmail, document.getElementById('email-error'), 'Заполните правильно email!!');
-  
+
         if (isFioValid && isPhoneValid && isEmailValid) {
-          // Сам заказ оформляет pages.js: показывает окно и очищает корзину
+
           document.dispatchEvent(new CustomEvent('order:submit', {
             detail: {
               fio: fioInput.value.trim(),
@@ -60,25 +62,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-
   document.addEventListener('DOMContentLoaded', async () => {
     const view = document.querySelector('[data-js="book-view"]');
-    if (!view) return; 
-  
-    // Названия жанров (GENRES) берём из store.js
+    if (!view) return;
+
     const id = Number(new URLSearchParams(location.search).get('id')) || 1;
-  
+
     let books;
+
+    view.classList.add('is-loading');
+    view.setAttribute('aria-busy', 'true');
     try {
-      // Книги из data/books.json с учётом правок в админке (см. store.js)
+
       books = await BooksStore.load();
     } catch (err) {
       console.error(err);
       view.innerHTML =
-        `<div class="panel"><h3>Ошибка загрузки данных</h3><p>${err.message}</p></div>`;
+        `<div class="panel"><h3>Ошибка загрузки данных</h3><p>${esc(err.message)}</p>` +
+        '<button class="btn mt-m" onclick="location.reload()">Повторить</button></div>';
       return;
+    } finally {
+      view.classList.remove('is-loading');
+      view.removeAttribute('aria-busy');
     }
-  
+
     const book = books.find(b => b.id === id);
     if (!book) {
       view.innerHTML =
@@ -86,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<p><a href="catalog.html">Вернуться в каталог</a></p></div>';
       return;
     }
-  
+
     try {
       renderBook(book);
       renderRelated(book, books);
@@ -95,30 +102,30 @@ document.addEventListener('DOMContentLoaded', () => {
       view.innerHTML =
         `<div class="panel"><h3>Ошибка отображения</h3><p>${err.message}</p></div>`;
     }
-  
+
     function renderBook(book) {
       document.title = `${book.title} — Книжный Вайб`;
-  
+
       const cover = document.querySelector('[data-js="book-cover"]');
       cover.src = book.cover;
       cover.alt = `Обложка книги ${book.title}`;
       cover.className = `cover g${book.id}`;
-  
+
       document.querySelector('[data-js="book-title"]').textContent = book.title;
       document.querySelector('[data-js="book-author"]').textContent = book.author;
-  
+
       const genreLink = document.querySelector('[data-js="book-genre"]');
       genreLink.textContent = GENRES[book.genre] || book.genre;
       genreLink.href = `catalog.html?genre=${book.genre}`;
-  
+
       const stars = document.querySelector('[data-js="book-stars"]');
       stars.style.setProperty('--r', book.rating);
       stars.setAttribute('aria-label', `Рейтинг ${book.rating} из 5`);
-  
+
       document.querySelector('[data-js="book-rating-text"]').textContent = `${book.rating} из 5`;
       document.querySelector('[data-js="book-description"]').textContent = book.description;
       document.querySelector('[data-js="book-price"]').textContent = formatPrice(book.price);
-  
+
       const info = document.querySelector('[data-js="book-info"]');
       info.dataset.bookId = book.id;
       info.dataset.genre = book.genre;
@@ -128,19 +135,18 @@ document.addEventListener('DOMContentLoaded', () => {
       info.dataset.title = book.title;
       info.dataset.cover = book.cover;
 
-      // Сообщаем pages.js, что книга на странице: он покажет оценку и состояние кнопок
       document.dispatchEvent(new CustomEvent('book:rendered', { detail: { book } }));
     }
-  
+
     function renderRelated(current, books) {
       const grid = document.querySelector('[data-js="related-grid"]');
       if (!grid) return;
-  
+
       const others = books.filter(b => b.id !== current.id);
       const same = others.filter(b => b.genre === current.genre);
       const rest = others.filter(b => b.genre !== current.genre);
       const related = [...same, ...rest].slice(0, 4);
-  
+
       grid.innerHTML = related.map(b => `
         <article class="card" data-book-id="${b.id}" data-genre="${b.genre}"
                  data-rating="${b.rating}" data-price="${b.price}" data-author="${b.author}">
@@ -164,9 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
       syncBookButtons();
     }
   });
-
-
-
 
 (function () {
   'use strict';
@@ -258,7 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addBtn) flyToCart(addBtn);
   });
 
-  // Звёздочки — после того как книгу сохранили на полку в модальном окне
   document.addEventListener('shelf:saved', function (e) {
     starBurst(e.detail.button);
   });
@@ -269,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (hero && stack && !reduceMotion) {
     hero.addEventListener('mousemove', function (e) {
       const r = hero.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5; 
+      const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
       stack.style.transform =
         'translate(' + x * 24 + 'px, ' + y * 24 + 'px) rotate(' + x * 4 + 'deg)';
@@ -280,5 +282,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 })();
-
 

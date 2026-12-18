@@ -4,14 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Михаил Булгаков — Книжный Вайб</title>
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../styles/style.css">
 </head>
 <body>
 
-  <!-- Хедер -->
   <header class="top">
     <div class="wrap">
       <div class="bar">
@@ -62,11 +61,9 @@
     </div>
   </header>
 
-  <!-- Основной контент -->
   <main>
     <div class="wrap">
-      
-      <!-- Карточка автора -->
+
       <div class="two" data-author="Михаил Булгаков">
         <div>
           <h1>Михаил Булгаков</h1>
@@ -74,7 +71,7 @@
             Русский писатель и драматург. Соединял сатиру, мистику и бытовые детали так, что его книги читаются как приключение.
           </p>
         </div>
-        
+
         <div class="panel">
           <div class="avatar g1">МБ</div>
           <h3>Жанры автора</h3>
@@ -84,12 +81,11 @@
         </div>
       </div>
 
-      <!-- Книги автора -->
       <section class="section">
         <div class="head">
           <h2>Книги автора</h2>
         </div>
-        
+
         <div class="grid" data-js="book-grid">
           <article class="card" data-book-id="1" data-genre="classic" data-rating="4.8" data-price="590" data-author="Михаил Булгаков">
             <a class="cover g1" href="book.html">Мастер и Маргарита</a>
@@ -109,12 +105,11 @@
         </div>
       </section>
 
-      <!-- Читайте также -->
       <section class="section">
         <div class="head">
           <h2>Читайте также</h2>
         </div>
-        
+
         <div class="grid" data-js="also-grid">
           <article class="card" data-book-id="4" data-genre="classic" data-rating="4.7" data-price="520" data-author="Фёдор Достоевский">
             <a class="cover g4" href="book.html">Преступление и наказание</a>
@@ -153,21 +148,20 @@
     </div>
   </main>
 
-  <!-- Футер -->
   <footer>
     <div class="wrap">
       <span>Книжный Вайб — читаем медленно, выбираем быстро</span>
       <span>
-        <a href="catalog.html">Каталог</a> · 
-        <a href="collections.html">Подборки</a> · 
+        <a href="catalog.html">Каталог</a> ·
+        <a href="collections.html">Подборки</a> ·
         <a href="cart.html">Корзина</a>
       </span>
     </div>
   </footer>
 
-  <script src="js/store.js" defer></script>
-  <script src="js/modal.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/pages.js" defer></script>
+  <script src="../logic/store.js" defer></script>
+  <script src="../logic/modal.js" defer></script>
+  <script src="../logic/main.js" defer></script>
+  <script src="../logic/pages.js" defer></script>
 </body>
 </html>

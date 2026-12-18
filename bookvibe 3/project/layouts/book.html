@@ -7,11 +7,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../styles/style.css">
 </head>
 <body>
 
-  <!-- Хедер -->
   <header class="top">
     <div class="wrap">
       <div class="bar">
@@ -62,11 +61,9 @@
     </div>
   </header>
 
-  <!-- Основной контент -->
   <main>
     <div class="wrap">
 
-      <!-- Карточка книги (заполняется из books.json) -->
       <div class="book" data-js="book-view">
         <img class="cover" data-js="book-cover" src="" alt="">
 
@@ -104,7 +101,6 @@
         </div>
       </div>
 
-      <!-- Рецензии читателей -->
       <section class="section">
         <div class="head">
           <h2>Рецензии читателей</h2>
@@ -132,7 +128,6 @@
         </div>
       </section>
 
-      <!-- Читайте также (заполняется из books.json) -->
       <section class="section">
         <div class="head">
           <h2>Читайте также</h2>
@@ -143,7 +138,6 @@
     </div>
   </main>
 
-  <!-- Футер -->
   <footer>
     <div class="wrap">
       <span>Книжный Вайб — читаем медленно, выбираем быстро</span>
@@ -155,9 +149,9 @@
     </div>
   </footer>
 
-  <script src="js/store.js" defer></script>
-  <script src="js/modal.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/pages.js" defer></script>
+  <script src="../logic/store.js" defer></script>
+  <script src="../logic/modal.js" defer></script>
+  <script src="../logic/main.js" defer></script>
+  <script src="../logic/pages.js" defer></script>
 </body>
 </html>

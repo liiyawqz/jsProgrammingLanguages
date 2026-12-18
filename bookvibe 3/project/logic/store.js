@@ -1,10 +1,3 @@
-/* ==========================================================================
-   store.js — данные сайта без сторонних API.
-   - Список книг берётся из data/books.json (+ правки из админки в localStorage).
-   - Корзина, полка и рецензии хранятся в localStorage браузера.
-   Подключается первым на каждой странице.
-   ========================================================================== */
-
 const GENRES = {
   classic: 'Классика',
   scifi: 'Фантастика',
@@ -20,45 +13,49 @@ const SHELF_STATUSES = {
   read: 'Прочитано'
 };
 
-/* Экранирование текста перед вставкой в HTML */
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
 
-/* 1 230 сом */
 function formatPrice(sum) {
   return Number(sum).toLocaleString('ru-RU') + ' сом';
 }
 
-/* ---------- Обёртка над localStorage ---------- */
 const LocalDB = {
   read(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
     } catch (err) {
+
       console.warn('Не удалось прочитать', key, err);
       return fallback;
     }
   },
   write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-    // Сообщаем всем частям страницы, что данные изменились
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+
+      console.error('Не удалось сохранить', key, err);
+      if (typeof toast === 'function') toast('Не удалось сохранить данные в браузере');
+      return;
+    }
+
     document.dispatchEvent(new CustomEvent('store:change', { detail: { key } }));
   }
 };
 
 const KEYS = {
-  cart: 'bookvibe:cart',       // [{ id, title, author, price, cover, genre, qty }]
-  shelf: 'bookvibe:shelf',     // [{ id, title, author, genre, cover, status, myRating, note, custom, ... }]
-  reviews: 'bookvibe:reviews'  // [{ bookId, title, rating, text, who }]
+  cart: 'bookvibe:cart',
+  shelf: 'bookvibe:shelf',
+  reviews: 'bookvibe:reviews'
 };
 
-/* ---------- Каталог книг: только чтение из data/books.json ---------- */
 const BooksStore = (() => {
-  const JSON_URL = 'data/books.json';
+  const JSON_URL = '../data/books.json';
   let books = null;
 
   async function load() {
@@ -66,8 +63,13 @@ const BooksStore = (() => {
     if (location.protocol === 'file:') {
       throw new Error('Страница открыта как файл (file://). Запустите сайт через Live Server, чтобы загрузить data/books.json.');
     }
-    const res = await fetch(JSON_URL);
-    if (!res.ok) throw new Error('Не удалось загрузить ' + JSON_URL + ' (код ' + res.status + ')');
+    let res;
+    try {
+      res = await fetch(JSON_URL);
+    } catch (err) {
+      throw new Error('Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.');
+    }
+    if (!res.ok) throw new Error('Не удалось загрузить books.json (код ' + res.status + ')');
     books = await res.json();
     return books;
   }
@@ -80,11 +82,6 @@ const BooksStore = (() => {
   return { load, getById };
 })();
 
-// Правки каталога из старой админки больше не используются
-localStorage.removeItem('bookvibe:books');
-
-/* Краткая «карточка» книги, которую храним в корзине и на полке.
-   Так корзина и полка открываются даже без загрузки JSON. */
 function bookSnapshot(book) {
   return {
     id: Number(book.id),
@@ -97,7 +94,6 @@ function bookSnapshot(book) {
   };
 }
 
-/* Собрать данные книги из карточки на странице (data-атрибуты + текст) */
 function bookFromElement(el) {
   const card = el.closest('[data-book-id]');
   if (!card) return null;
@@ -115,7 +111,6 @@ function bookFromElement(el) {
   });
 }
 
-/* ---------- Корзина ---------- */
 const Cart = {
   items() {
     return LocalDB.read(KEYS.cart, []);
@@ -134,7 +129,8 @@ const Cart = {
     const items = this.items();
     const found = items.find(i => i.id === book.id);
     if (found) found.qty += qty;
-    else items.push({ ...bookSnapshot(book), qty });
+
+    else items.push({ ...bookSnapshot(book), link: book.link, qty });
     LocalDB.write(KEYS.cart, items);
   },
   setQty(id, qty) {
@@ -150,7 +146,7 @@ const Cart = {
   clear() {
     LocalDB.write(KEYS.cart, []);
   },
-  /* Обновить цены и названия, если книгу изменили в админке */
+
   syncWith(books) {
     const items = this.items().map(item => {
       const fresh = books.find(b => b.id === item.id);
@@ -160,12 +156,6 @@ const Cart = {
   }
 };
 
-/* ---------- Моя полка (CRUD) ----------
-   На полке два вида книг:
-   - книги из каталога (id как в books.json, можно купить);
-   - свои книги пользователя (custom: true, id отрицательный — не пересекается с каталогом).
-   Create — save() / createCustom(), Read — items() / get() / byStatus(),
-   Update — save() / rate(), Delete — remove(). */
 const Shelf = {
   items() {
     return LocalDB.read(KEYS.shelf, []);
@@ -180,7 +170,6 @@ const Shelf = {
     return this.items().filter(i => i.status === status);
   },
 
-  /* Добавить книгу или обновить уже лежащую на полке */
   save(entry) {
     const items = this.items();
     const i = items.findIndex(x => x.id === entry.id);
@@ -192,14 +181,12 @@ const Shelf = {
     LocalDB.write(KEYS.shelf, items);
   },
 
-  /* Своя книга, которой нет в каталоге */
   createCustom(data) {
     const entry = { ...data, id: -Date.now(), custom: true, cover: '', price: 0, rating: 0 };
     this.save(entry);
     return entry;
   },
 
-  /* Книга из каталога: положить с нужным статусом, сохранив заметку */
   set(book, status, myRating = 0) {
     const current = this.get(book.id);
     this.save({ ...bookSnapshot(book), note: current ? current.note || '' : '', status, myRating });
@@ -215,7 +202,6 @@ const Shelf = {
   }
 };
 
-/* ---------- Рецензии пользователя ---------- */
 const Reviews = {
   items() {
     return LocalDB.read(KEYS.reviews, []);
@@ -227,7 +213,6 @@ const Reviews = {
   }
 };
 
-/* Счётчики в шапке: обновляются при любом изменении данных */
 function updateHeaderBadges() {
   document.querySelectorAll('[data-js="cart-count"]').forEach(el => { el.textContent = Cart.count(); });
   document.querySelectorAll('[data-js="shelf-count"]').forEach(el => { el.textContent = Shelf.count(); });
@@ -236,5 +221,4 @@ function updateHeaderBadges() {
 document.addEventListener('DOMContentLoaded', updateHeaderBadges);
 document.addEventListener('store:change', updateHeaderBadges);
 
-/* Изменения в другой вкладке тоже обновляют счётчики */
 window.addEventListener('storage', updateHeaderBadges);

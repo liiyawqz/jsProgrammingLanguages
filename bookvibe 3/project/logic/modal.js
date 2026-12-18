@@ -1,20 +1,11 @@
-/* ==========================================================================
-   modal.js — модальные окна и всплывающие уведомления.
-   Окна построены на стандартном элементе <dialog>: он сам закрывается по Esc,
-   держит фокус внутри и затемняет фон.
-   ========================================================================== */
-
 const Modal = (() => {
 
-  /* Создать окно, показать его и удалить из DOM после закрытия.
-     onClose получает returnValue — value кнопки, которой окно закрыли. */
   function open(html, onClose) {
     const dialog = document.createElement('dialog');
     dialog.className = 'modal';
     dialog.innerHTML = html;
     document.body.appendChild(dialog);
 
-    // Клик по затемнённому фону закрывает окно
     dialog.addEventListener('click', e => {
       if (e.target === dialog) dialog.close('cancel');
     });
@@ -28,11 +19,9 @@ const Modal = (() => {
     return dialog;
   }
 
-  // Крестик стоит в конце формы: так Enter в поле ввода не закрывает окно
   const closeButton =
     '<button class="modal-close" value="cancel" formnovalidate aria-label="Закрыть окно">×</button>';
 
-  /* Простое окно с сообщением */
   function alert({ title, html, okText = 'Хорошо' }) {
     return new Promise(resolve => {
       open(`
@@ -47,7 +36,6 @@ const Modal = (() => {
     });
   }
 
-  /* Окно подтверждения: возвращает true, если нажали «Да» */
   function confirm({ title, text, okText = 'Да', cancelText = 'Отмена' }) {
     return new Promise(resolve => {
       open(`
@@ -63,11 +51,6 @@ const Modal = (() => {
     });
   }
 
-  /* Окно книги на полке — одно для всех операций CRUD:
-       shelfForm({ book })          — положить книгу из каталога (create / update)
-       shelfForm({ item })          — изменить книгу, которая уже на полке (update / delete)
-       shelfForm({ status: 'now' }) — добавить свою книгу, которой нет в каталоге (create)
-     Возвращает 'saved', 'deleted' или 'cancel'. */
   function shelfForm({ book = null, item = null, status = 'want' } = {}) {
     const existing = item || (book ? Shelf.get(book.id) : null);
     const entry = existing || book || { title: '', author: '', genre: 'classic', note: '', myRating: 0 };
@@ -81,7 +64,6 @@ const Modal = (() => {
     const title = !existing ? (isCustom ? 'Добавить свою книгу' : 'Добавить на полку')
                             : 'Изменить книгу на полке';
 
-    // Своя книга: название, автор и жанр редактируются. Книга каталога: только показываем
     const bookBlock = isCustom ? `
         <label class="field-group">Название *
           <input class="field" name="title" maxlength="120" value="${esc(entry.title)}" placeholder="Например, Маленький принц">
@@ -177,7 +159,6 @@ const Modal = (() => {
         }
       });
 
-      // Проверка полей своей книги: окно не закрывается, пока есть ошибки
       const form = dialog.querySelector('form');
       form.addEventListener('submit', e => {
         if (!isCustom || !e.submitter || e.submitter.value !== 'save') return;
@@ -196,13 +177,12 @@ const Modal = (() => {
         }
       });
 
-      // Звёзды оценки внутри окна
       const rate = dialog.querySelector('[data-js="modal-rate"]');
       rate.addEventListener('click', e => {
         const btn = e.target.closest('button[data-value]');
         if (!btn) return;
         const value = Number(btn.dataset.value);
-        // Повторный клик по той же звезде сбрасывает оценку
+
         const next = Number(rate.dataset.value) === value ? 0 : value;
         rate.dataset.value = next;
         paintStars(rate, next);
@@ -210,7 +190,6 @@ const Modal = (() => {
     });
   }
 
-  /* Удаление с полки с подтверждением */
   async function removeFromShelf(item) {
     const ok = await confirm({
       title: 'Удалить с полки?',
@@ -226,14 +205,12 @@ const Modal = (() => {
   return { open, alert, confirm, shelfForm, removeFromShelf };
 })();
 
-/* Закрасить звёзды до выбранной оценки */
 function paintStars(container, value) {
   container.querySelectorAll('button[data-value]').forEach(btn => {
     btn.classList.toggle('on', Number(btn.dataset.value) <= value);
   });
 }
 
-/* Короткое уведомление внизу экрана */
 function toast(text) {
   let box = document.querySelector('.toasts');
   if (!box) {

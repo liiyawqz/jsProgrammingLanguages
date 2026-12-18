@@ -7,11 +7,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../styles/style.css">
 </head>
 <body>
 
-  <!-- Хедер -->
   <header class="top">
     <div class="wrap">
       <div class="bar">
@@ -62,37 +61,35 @@
     </div>
   </header>
 
-  <!-- Основной контент -->
   <main>
     <div class="wrap">
-      
+
       <div class="head">
         <h1>Корзина</h1>
       </div>
 
       <div class="two">
-        <!-- Список товаров -->
-        <!-- Список товаров: заполняется из localStorage (js/pages.js) -->
+
         <div data-js="cart-list"></div>
 
         <form class="panel form" id="order-form" data-js="order-form" novalidate>
           <h3>Оформить заказ</h3>
-          
+
           <div class="field-group">
             <label for="fio">ФИО</label>
-            <input class="field" type="text" id="fio" name="fio" placeholder="Cталбекова Айс Марсовна" required>
+            <input class="field" type="text" id="fio" name="fio" placeholder="Асанова Айгерим Маратовна" required>
             <span class="error-msg" id="fio-error"></span>
           </div>
 
           <div class="field-group">
             <label for="phone">Номер телефона</label>
-            <input class="field" type="tel" id="phone" name="phone" placeholder="+996 (999) 00-00-00" required>
+            <input class="field" type="tel" id="phone" name="phone" placeholder="+996 555 123 456" required>
             <span class="error-msg" id="phone-error"></span>
           </div>
 
           <div class="field-group">
             <label for="email">Электронная почта</label>
-            <input class="field" type="email" id="email" name="email" placeholder="example@mail.ru" required>
+            <input class="field" type="email" id="email" name="email" placeholder="example@mail.kg" required>
             <span class="error-msg" id="email-error"></span>
           </div>
 
@@ -112,21 +109,20 @@
     </div>
   </main>
 
-  <!-- Футер -->
   <footer>
     <div class="wrap">
       <span>Книжный Вайб — читаем медленно, выбираем быстро</span>
       <span>
-        <a href="catalog.html">Каталог</a> · 
-        <a href="collections.html">Подборки</a> · 
+        <a href="catalog.html">Каталог</a> ·
+        <a href="collections.html">Подборки</a> ·
         <a href="cart.html">Корзина</a>
       </span>
     </div>
   </footer>
 
-  <script src="js/store.js" defer></script>
-  <script src="js/modal.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/pages.js" defer></script>
+  <script src="../logic/store.js" defer></script>
+  <script src="../logic/modal.js" defer></script>
+  <script src="../logic/main.js" defer></script>
+  <script src="../logic/pages.js" defer></script>
 </body>
 </html>

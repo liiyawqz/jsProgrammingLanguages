@@ -7,11 +7,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../styles/style.css">
 </head>
 <body>
 
-  <!-- Хедер -->
   <header class="top">
     <div class="wrap">
       <div class="bar">
@@ -63,63 +62,57 @@
     </div>
   </header>
 
-  <!-- Основной контент -->
   <main>
     <div class="wrap">
-      
+
       <div class="head">
         <h1>Подборки</h1>
       </div>
 
       <div class="grid c3">
-        <!-- 1. Дождливый вторник -->
+
         <a class="tile" href="catalog.html?collection=rain" data-collection="rain">
-          <img class="tile-bg" src="images/rainy.jpg" alt="Дождливый вторник">
+          <img class="tile-bg" src="../media/images/rainy.jpg" alt="Дождливый вторник">
           <div class="tile-content">
             <h3>Дождливый вторник</h3>
             <p>Уютные книги под плед</p>
           </div>
         </a>
 
-        <!-- 2. Антиутопии без сна -->
         <a class="tile" href="catalog.html?collection=dystopia" data-collection="dystopia">
-          <img class="tile-bg" src="images/antiutopiya.webp" alt="Антиутопии без сна">
+          <img class="tile-bg" src="../media/images/antiutopiya.webp" alt="Антиутопии без сна">
           <div class="tile-content">
             <h3>Антиутопии без сна</h3>
             <p>Страшно похоже на правду</p>
           </div>
         </a>
 
-        <!-- 3. За выходные -->
         <a class="tile" href="catalog.html?collection=weekend" data-collection="weekend">
-          <img class="tile-bg" src="images/cozy.jpg" alt="За выходные">
+          <img class="tile-bg" src="../media/images/cozy.jpg" alt="За выходные">
           <div class="tile-content">
             <h3>За выходные</h3>
             <p>Короткие и быстрые</p>
           </div>
         </a>
 
-        <!-- 4. Классика без скуки -->
         <a class="tile" href="catalog.html?collection=classic" data-collection="classic">
-          <img class="tile-bg" src="images/classic.webp" alt="Классика без скуки">
+          <img class="tile-bg" src="../media/images/classic.webp" alt="Классика без скуки">
           <div class="tile-content">
             <h3>Классика без скуки</h3>
             <p>С чего начать знакомство</p>
           </div>
         </a>
 
-        <!-- 5. Фэнтези для начала -->
         <a class="tile" href="catalog.html?collection=fantasy" data-collection="fantasy">
-          <img class="tile-bg" src="images/fantasy.png" alt="Фэнтези для начала">
+          <img class="tile-bg" src="../media/images/fantasy.png" alt="Фэнтези для начала">
           <div class="tile-content">
             <h3>Фэнтези для начала</h3>
             <p>Миры, в которые легко войти</p>
           </div>
         </a>
 
-        <!-- 6. Умно и увлекательно -->
         <a class="tile" href="catalog.html?collection=smart" data-collection="smart">
-          <img class="tile-bg" src="images/img1.jpg" alt="Умно и увлекательно">
+          <img class="tile-bg" src="../media/images/img1.jpg" alt="Умно и увлекательно">
           <div class="tile-content">
             <h3>Умно и увлекательно</h3>
             <p>Нон-фикшн, который читается как роман</p>
@@ -130,21 +123,20 @@
     </div>
   </main>
 
-  <!-- Футер -->
   <footer>
     <div class="wrap">
       <span>Книжный Вайб — читаем медленно, выбираем быстро</span>
       <span>
-        <a href="catalog.html">Каталог</a> · 
-        <a href="collections.html">Подборки</a> · 
+        <a href="catalog.html">Каталог</a> ·
+        <a href="collections.html">Подборки</a> ·
         <a href="cart.html">Корзина</a>
       </span>
     </div>
   </footer>
 
-  <script src="js/store.js" defer></script>
-  <script src="js/modal.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/pages.js" defer></script>
+  <script src="../logic/store.js" defer></script>
+  <script src="../logic/modal.js" defer></script>
+  <script src="../logic/main.js" defer></script>
+  <script src="../logic/pages.js" defer></script>
 </body>
 </html>
